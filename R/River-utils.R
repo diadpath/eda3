@@ -121,7 +121,7 @@ fn_idx_active <- function(rios, mtchup, keep, checksegment) {
 
 #' Calculates the strahler rang from a vector of values
 #'
-#' @param x a
+#' @param x A vector of values coming from the upstream branches
 #' @examples
 #'  sumstrahler(c(1,1)) #2
 #'  sumstrahler(c(1,3)) #3

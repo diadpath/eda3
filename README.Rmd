@@ -34,69 +34,24 @@ You can install the development version of eda3 from [GitHub](https://github.com
 pak::pak("diadpath/eda")
 ```
 
-## Class structure
-
-
-```{r inheritance-diagram, echo=FALSE}
-library(DiagrammeR)
-chromote::find_chrome()
-grViz("
-digraph UML {
-
-rankdir=TB
-
-node [
-  shape=record,
-  fontname=Helvetica,
-  style=filled,
-  fillcolor=white
-]
-
-Eda [label='{Eda}']
-River [label='{River}']
-
-Dam [label='{Dam}']
-Hydropower [label='{Hydropower}']
-
-Sampling [label='{Sampling}']
-Electrofishing [label='{Electrofishing}']
-GearFishing [label='{Gear fishing}']
-
-Eel [label='{Eel}']
-SilverEel [label='{Silver eel}']
-
-Salmon [label='{Salmon}']
-Smolt [label='{Smolt}']
-
-edge [
-  arrowhead=empty,
-  arrowsize=1.5
-]
-
-River -> Eda
-
-Dam -> River
-Hydropower -> Dam
-
-Sampling -> River
-Electrofishing -> Sampling
-GearFishing -> Sampling
-
-Eel -> River
-SilverEel -> Eel
-
-Salmon -> River
-Smolt -> Salmon
-}
-")
-```
 
 ## Data
 
 This package contains the following data tables
 
-column_mapping: correspondence between sudoang (base eda format - and format for
+ * column_mapping: correspondence between sudoang (base eda format - and format for
 national tables), hydroshed and amber_salmon (mostly EU-hydro).
+
+
+## classes
+
+This package contains the following example class
+
+* river_sudoang: an example from Britany following the SUDOANG database format.
+
+
+
+
 
 ## Example
 
@@ -104,6 +59,7 @@ This is a basic example which shows you how to solve a common problem:
 
 ```{r example, echo = FALSE, eval = FALSE}
 library(eda3)
-## basic example code
+
+ 
 
 ```
