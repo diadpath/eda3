@@ -10,3 +10,8 @@
 ^LICENSE$
 ^LICENSE\.md$
 ^README\.html$
+^dev$
+^data-raw$
+^.dbeaver$
+^.lintr$
+vignettes/.quarto/

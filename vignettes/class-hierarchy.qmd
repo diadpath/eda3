@@ -1,0 +1,88 @@
+---
+title: "class-hierarchy"
+author: "Briand Cédric"
+date: last-modified
+date-format: "DD-MM-YYYY"
+description: "Details on class hierarchy"
+title-block-banner-color: "white"
+format:
+ html:
+  self-contained: true
+  toc: true
+vignette: >
+  %\VignetteIndexEntry{Class hierarchy}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+editor: visual
+---
+
+```{dot}
+digraph UML {
+
+rankdir=TB
+
+node [
+  shape=record,
+  style=filled,
+  fillcolor=white,
+  fontname=Helvetica
+]
+
+Eda [fillcolor="#1F4E79", fontcolor=white]
+River [fillcolor="#5B9BD5", fontcolor=white]
+Salmon [fillcolor="#4f555b", fontcolor=white]
+Smolt [fillcolor="#beceda", fontcolor=black]
+Eel [fillcolor="#31a085", fontcolor=white]
+SilverEel [fillcolor="#195345", fontcolor=white]
+
+edge [arrowhead=empty]
+
+River -> Eda
+
+Dam -> River
+Hydropower -> Dam
+
+Sampling -> River
+Electrofishing -> Sampling
+GearFishing [label="Gear fishing"]
+GearFishing -> Sampling
+
+Eel -> River
+SilverEel [label="Silver eel"]
+SilverEel -> Eel
+
+Salmon -> River
+Smolt -> Salmon
+
+# Data exchange
+Dam -> Eel [
+  style=dashed,
+  color=blue,
+  arrowhead=vee,
+  label="barrier data"
+]
+
+Sampling -> Eel [
+  style=dashed,
+  color=forestgreen,
+  arrowhead=vee,
+  label="observation data"
+]
+
+Dam -> Salmon [
+  style=dashed,
+  color=blue,
+  arrowhead=vee,
+  label="barrier data"
+]
+
+Sampling -> Salmon [
+  style=dashed,
+  color=forestgreen,
+  arrowhead=vee,
+  label="observation data"
+]
+}
+```
+
+<!-- to be rendered with pkgdown::build_articles(pkg = ".") -->

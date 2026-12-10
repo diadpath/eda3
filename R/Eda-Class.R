@@ -59,9 +59,10 @@ setClass(
     msg <- character()
     required <- c("database", "host", "port", "user", "password")
     missing <- setdiff(required, names(object@base))
-    if (length(missing))
+    if (length(missing) > 0)
       msg <- c(msg, paste("@base is missing element(s):",
                           paste(missing, collapse = ", ")))
+
     if ("port" %in% names(object@base)) {
       port <- object@base$port
       if (!is.numeric(port) || length(port) != 1L || is.na(port))
@@ -88,11 +89,8 @@ setClass(
 setMethod(
   "initialize", "Eda",
   function(.Object, base = list(), root_path = character(0L), ...) {
-    .Object <- callNextMethod(.Object, ...)
     .Object@base <- base
     .Object@root_path <- if (length(root_path) == 0L) here::here() else root_path
-
-
     if (length(.Object@base) == 0) {
       yaml_file <- file.path(.Object@root_path, "credentials.yml")
       if (!file.exists(yaml_file)) {
@@ -116,16 +114,16 @@ setMethod(
         stop("credentials.yml is missing: ", paste(missing, collapse = ", "), call. = FALSE)
       }
       .Object@base <- as.list(cred)
-
     }
-    validObject(.Object)
+    # don't call it for daughter class the slots are not yet initialized
+    if (identical(class(.Object)[1], "Eda"))  validObject(.Object)
     return(.Object)
   }
 )
 
 #' @rdname Eda-class
 #' @aliases show,Eda-method
-#' @param object An object of class eda
+#' @param object An object of class `Eda`
 #' @export
 setMethod("show", "Eda", function(object) {
   cat("<Eda>\n")

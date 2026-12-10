@@ -56,3 +56,13 @@ docs
 .DS_Store
 
 README.html
+
+# Eclipse of dbeaver
+
+.dbeaver
+
+# temporary xlsx files
+~$*.xlsx
+inst/doc
+
+tests/testthat/*.pdf

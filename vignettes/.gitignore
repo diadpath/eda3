@@ -1,0 +1,6 @@
+*.html
+*.R
+figure
+
+/.quarto/
+**/*.quarto_ipynb
