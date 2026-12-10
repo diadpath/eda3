@@ -12,19 +12,43 @@ NULL
 #' @slot river_network The river network used to build the object, "sudoang",
 #' "hydrosheds" and "amber_salmon"
 #' @slot area `character`A vector of area loaded from the diadromous database
-#' @slot traveled_segments vector of all segments traveled when going upstream,
 #' @slot shp A table with key and geometry loaded for maps
 #' @examples
 #' \dontrun{
 #' # credentials read from credentials.yml at the project root
-#' obj <- new("River", country = "France")
+#' riv <- new("River", country = "France")
 #' # or supplied explicitly
-#' obj <- new("River",
+#' riv <- new("River",
 #'   base = list(database = "sudoang", host = "localhost", port = 5432,
 #'               user = "postgres", password = "secret"),
 #'   country = "France",
 #'   river_network = "sudoang")
-#' obj <- loaddb(obj)
+#'  # loads the the data see ? "loaddb-River-method"
+#'  try({
+#'  base_eda <- eda_from_yml()
+#'  # this changes the name of base[["database"]] to eda2.3
+#'  riv <- new("River",
+#'            river_network = "sudoang",
+#'            country = "FR",
+#'            base = base_eda)
+#'  riv <- loaddb(riv,
+#'               schema = "dbeel_rivers",
+#'               table = "view_eda23_river",
+#'               selected_eda_columns= c("idsegment", "seaidsegment"))
+#' # load the spatial attributes see ? "loadshp-River-method"
+#' riv <- loadshp(riv,
+#'                schema = "dbeel_rivers",
+#'                table = "view_eda23_river")
+#' })
+#' riv <- river_sudoang # this is a test example dataset
+#' eda_map(riv, "strahler") # quick map
+#' # starting from sea nodes run the river graph in R
+#' riv <- distance_sea(riv) # fill in the distance and path in river
+#' riv <- stream_order(riv)
+#' river <- get_river(riv)
+#' head(river)
+
+#' To run some examples type river_sudoang, a class aready loaded
 #' }
 #' @export
 setClass(
@@ -40,11 +64,10 @@ setClass(
     river = data.frame(),
     river_network = character(),
     country = character(),
-    area = character(),
-    traveled_segments = vector()),
+    area = character()),
   validity = function(object) {
     msg <- character()
-    if (length(object@river_network) != 1L){
+    if (length(object@river_network) != 1L) {
       msg <- c(msg, "@river_network must have length 1")
     } else {
       allowed_networks = c("sudoang", "hydrosheds", "amber_salmon")
@@ -58,6 +81,20 @@ setClass(
         )
       }
     }
+    if (any(nchar(object@country) != 2)) {
+      msg <- c(msg, "@country must be characters of length 2")
+    }
+    allowed_cou_codes <- eda3::countrycode$iso2
+    wrong_cou_code <- object@country[!object@country %in% allowed_cou_codes]
+    if (length(wrong_cou_code) > 0) {
+      msg <- c(
+        msg,
+        sprintf(
+          "'object@country' %s is not a valid iso2 code see ? country_code",
+          wrong_cou_code
+          )
+        )
+    }
     if (length(msg)) return(msg) else return(TRUE)
   },
   contains = "Eda"
@@ -65,10 +102,14 @@ setClass(
 
 
 
-# TODO initialize method
-#  Check consistency depending on river_network country and area
-#' Initialize method
-#'
+#' initialize method for class \linkS4class{River}
+
+#' @param .Object An object of class River
+#' @param river_network The name of the river network
+#' @param country The Iso2c code of the country
+#' @param area Area code
+#' @param ... Additional arguments passed to \linkS4class{Eda}
+#' @export
 setMethod("initialize", "River",
           function(.Object,
                    river_network = as.character(NULL),

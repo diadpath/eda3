@@ -2,20 +2,28 @@
 % Please edit documentation in R/River-Method.R
 \name{distance_sea,River-method}
 \alias{distance_sea,River-method}
-\title{Method to calculate the distances from the sea}
+\title{Method to calculate the distances from the sea and the path to the sea}
 \usage{
 \S4method{distance_sea}{River}(object, datafrontier = NULL)
 }
 \arguments{
-\item{object}{An object of class \code{River}}
+\item{object}{An object of class \linkS4class{River}}
 
-\item{datafrontier}{A data frame with distanceseam and idsegment identifying idegment localted at the border.}
+\item{datafrontier}{A data frame with columns
+\code{distanceseam} and \code{idsegment} identifying segments
+located at the border.#'}
 }
 \value{
 An object of class River
 }
 \description{
-Method to calculate the distances from the sea
+Method to calculate the distances from the sea and the path to the sea
+}
+\examples{
+riv <- river_sudoang # get data from existing oject
+riv@river$distanceseam <- NA
+riv@river$path <- NA
+ riv <- distance_sea(riv)
 }
 \author{
 Cedric Briand \email{cedric.briand@eaux-et-vilaine.bzh}

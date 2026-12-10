@@ -4,7 +4,7 @@
 \alias{loadshp,River-method}
 \title{loadshp method for class River}
 \usage{
-\S4method{loadshp}{River}(object, schema, table, key = "idsegment", geom = "geom")
+\S4method{loadshp}{River}(object, schema, table, key = "idsegment", geom = "geom", limit = 0)
 }
 \arguments{
 \item{object}{an object of class River.}
@@ -16,8 +16,22 @@
 \item{key}{the primary key inthe th}
 
 \item{geom}{name of the geometry column default geom.}
+
+\item{limit}{Default zero used for tests}
 }
 \description{
 Fills \verb{@shp} with the primary key and the geometry of the river segments.
 Connection information comes from \code{object@base}.
+}
+\examples{
+try({
+ base_eda <- eda_from_yml()
+riv <- new("River",
+           river_network = "sudoang",
+           base = base_eda,
+           area = "FR_Bret")
+loadshp(riv,
+                        schema = "dbeel_rivers",
+                        table = "view_eda23_river")
+ })
 }

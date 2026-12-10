@@ -13,3 +13,5 @@
 ^dev$
 ^data-raw$
 ^.dbeaver$
+^.lintr$
+vignettes/.quarto/

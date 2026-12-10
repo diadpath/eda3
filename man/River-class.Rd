@@ -30,8 +30,6 @@ River class
 
 \item{\code{area}}{\code{character}A vector of area loaded from the diadromous database}
 
-\item{\code{traveled_segments}}{vector of all segments traveled when going upstream,}
-
 \item{\code{shp}}{A table with key and geometry loaded for maps}
 }}
 
@@ -41,14 +39,38 @@ Class inherited from \code{Eda} adapted to work with different river layers
 \examples{
 \dontrun{
 # credentials read from credentials.yml at the project root
-obj <- new("River", country = "France")
+riv <- new("River", country = "France")
 # or supplied explicitly
-obj <- new("River",
+riv <- new("River",
   base = list(database = "sudoang", host = "localhost", port = 5432,
               user = "postgres", password = "secret"),
   country = "France",
   river_network = "sudoang")
-obj <- loaddb(obj)
+ # loads the the data see ? "loaddb-River-method"
+ try({
+ base_eda <- eda_from_yml()
+ # this changes the name of base[["database"]] to eda2.3
+ riv <- new("River",
+           river_network = "sudoang",
+           country = "FR",
+           base = base_eda)
+ riv <- loaddb(riv,
+              schema = "dbeel_rivers",
+              table = "view_eda23_river",
+              selected_eda_columns= c("idsegment", "seaidsegment"))
+# load the spatial attributes see ? "loadshp-River-method"
+riv <- loadshp(riv,
+               schema = "dbeel_rivers",
+               table = "view_eda23_river")
+})
+riv <- river_sudoang # this is a test example dataset
+eda_map(riv, "strahler") # quick map
+# starting from sea nodes run the river graph in R
+riv <- distance_sea(riv) # fill in the distance and path in river
+riv <- stream_order(riv)
+river <- get_river(riv)
+head(river)
+To run some examples type river_sudoang, a class aready loaded
 }
 }
 \author{

@@ -33,7 +33,7 @@
 ) {
   # eda3 river_network
   # river
- browser()
+
   if (!river_network %in% eda3::column_mapping$dataset)
     stop(sprintf("river_network %s not in column mapping, current available river_networks %s",
                  river_network,
@@ -42,12 +42,14 @@
   # Restrict to requested columns and river_network
   mapping_subset <- eda3::column_mapping[eda3::column_mapping$dataset == river_network &
                                            eda3::column_mapping$eda_name %in% selected_eda_columns,]
+  # fix error when using data
+  mapping_subset <- mapping_subset[!is.na(mapping_subset$dataset), ]
+
   # check if some are missing
   unmatched <-  selected_eda_columns[!selected_eda_columns %in% mapping_subset$eda_name]
   if (length(unmatched) >0 )
-    warning(sprintf("columns %s from selected_eda_column are not common names used in the package you
-                    should see ? column_mapping",
-                  ,
+    warning(sprintf("columns %s from selected_eda_column are not common names
+                    used in the package you should see ? column_mapping",
               paste(unmatched, collapse = ", ")))
   # Build the select part of the query with aliases
   select_query <- purrr::map_chr(
@@ -57,7 +59,8 @@
       .con = con
     )
   )
-  select_query <- paste0(select_query, collapse = ", \n")
+  select_query <- glue::glue_sql_collapse(select_query, sep = ", \n")
+  select_query <- glue::glue_sql("SELECT {select_query}", .con = con)
   return(select_query)
 }
 
@@ -69,7 +72,8 @@
 #' @param keep A logical indicating which segments to keep, must be of the same length as matchup
 #' @param checksegment An idsegment to be checked when running the algorithm
 #' @return A vector with active idx
-.fn_idx_active <- function(rios, mtchup, keep, checksegment) {
+#' @export
+fn_idx_active <- function(rios, mtchup, keep, checksegment) {
   # segments upstream from checksegment
   # first filter downstream segments
   downstream_segments <- rios$nextdownidsegment[mtchup][keep]
@@ -119,11 +123,12 @@
 #'
 #' @param x a
 #' @examples
-#'  .sumstrahler(c(1,1)) #2
-#'  .sumstrahler(c(1,3)) #3
-#'  .sumstrahler(1) #1
+#'  sumstrahler(c(1,1)) #2
+#'  sumstrahler(c(1,3)) #3
+#'  sumstrahler(1) #1
 #' @returns The Strahler rank
-.sumstrahler <- function(x) {
+#' @export
+sumstrahler <- function(x) {
   maxstrahler <- max(x, na.rm = TRUE)
   # if there are two number at the max rank strahler change order
   strahler <- maxstrahler

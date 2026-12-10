@@ -21,7 +21,7 @@ test_that("missing credentials file gives a clear error", {
 })
 
 test_that("validity catches bad base", {
-  expect_error(new("Eda", base = good[-1]), "database")
+  expect_error(new("Eda", base = as.list(unlist(good)[-1])), "database")
   bad <- good; bad$port <- "x" # A character
   expect_error(new("Eda", base = bad), "port")
 })
@@ -35,19 +35,22 @@ test_that("show hides the password", {
 })
 
 
-context("Database connection")
-
 test_that("Test eda3 connects with the database",{
   skip_on_cran()
-  expect_true(
-    file.exists("credentials.yml"),
-    info = paste("Expected credential file does not exist:", file)
-  )
-  env_set_test_eda3() # this will load the yml at the base and load "base"
+  # when running in test env, the credentials won't be ther
+  skip_if_not(file.exists(file.path(here::here(),"credentials.yml")))
+  base <- diaspara_from_yml() # in helper this will load the yml at the base and load "base"
   # in the environment
   eda <- new("Eda", base = base)
-
+  con <- eda_connect(eda)
+  expect_s4_class(con,'PqConnection')
   # same without setting base
+  base_eda <- eda_from_yml() # in helper this will load the yml at the base and load "base"
+  # in the environment
+  eda <- new("Eda", base = base_eda)
+  con <- eda_connect(eda)
+  expect_s4_class(con,'PqConnection')
+
   eda <- new("Eda")
   con <- eda_connect(eda)
   expect_s4_class(con,'PqConnection')

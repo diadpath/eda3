@@ -62,6 +62,7 @@ setClass(
     if (length(missing) > 0)
       msg <- c(msg, paste("@base is missing element(s):",
                           paste(missing, collapse = ", ")))
+
     if ("port" %in% names(object@base)) {
       port <- object@base$port
       if (!is.numeric(port) || length(port) != 1L || is.na(port))
@@ -90,8 +91,6 @@ setMethod(
   function(.Object, base = list(), root_path = character(0L), ...) {
     .Object@base <- base
     .Object@root_path <- if (length(root_path) == 0L) here::here() else root_path
-
-
     if (length(.Object@base) == 0) {
       yaml_file <- file.path(.Object@root_path, "credentials.yml")
       if (!file.exists(yaml_file)) {
@@ -117,7 +116,7 @@ setMethod(
       .Object@base <- as.list(cred)
     }
     # don't call it for daughter class the slots are not yet initialized
-    if (class(.Object) == "eda3") validObject(.Object)
+    if (identical(class(.Object)[1], "Eda"))  validObject(.Object)
     return(.Object)
   }
 )

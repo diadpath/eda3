@@ -14,6 +14,9 @@ This package loads from electrofishing, river, dam and release database and prov
 Authors:
 \itemize{
   \item Cedric Briand \email{cedric.briand@eaux-et-vilaine.bzh}
+  \item Marion Legrand \email{marion.legrand@logrami.fr}
+  \item Torbjön Säteberg \email{torbjorn.saterberg@slu.se}
+  \item Laurent Beaulaton \email{laurent.beaulaton@ofb.gouv.fr}
 }
 
 }

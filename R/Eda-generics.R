@@ -8,6 +8,12 @@
 #' @export
 setGeneric("loaddb", function(object, ...) standardGeneric("loaddb"))
 
+#' Connect the database
+#'
+#' @note stores the result in one of the class slot
+#' @param object An [Eda-class] object.
+#' @param ... Additional arguments.
+#' @export
 setGeneric("eda_connect", function(object, ...) standardGeneric("eda_connect"))
 
 #' Get the rivers
@@ -15,7 +21,7 @@ setGeneric("eda_connect", function(object, ...) standardGeneric("eda_connect"))
 #' @param ... Further arguments passed to methods.
 #' @return The [Eda-class] object with one or several slots filled.
 #' @export
-setGeneric("eda_river", function(object, ...) standardGeneric("eda_river"))
+setGeneric("get_river", function(object, ...) standardGeneric("get_river"))
 
 #' Calculates distance to the sea
 #'

@@ -26,7 +26,9 @@ NULL
 #' @examples
 #' \dontrun{
 #' # This will also work with inherited classes River ....
-#' # new("Eda") will work if the credentials file is placed at the root of the project, see ? credentials
+#' # new("Eda")
+#' # will work if the credentials file is placed at the root of the project,
+#' # see ? credentials
 #' eda <- new("Eda")
 #' con <- eda_connect(eda)
 #' dbDisconnect(con)

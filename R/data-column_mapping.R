@@ -10,7 +10,8 @@
 #'   \item{source_column}{Column name in the source dataset}
 #'   \item{source_table}{Table name}
 #'   \item{source_schema}{Schema name}
-#'   \item{source_schema}{Database name}
+#'   \item{source_database}{The database used as source}
+#'   \item{comment}{Comments incl. changes in original datasets when creating views}
 #' }
 #' @examples
 #' column_mapping

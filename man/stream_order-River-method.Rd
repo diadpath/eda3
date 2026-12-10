@@ -4,23 +4,16 @@
 \alias{stream_order,River-method}
 \title{Method to calculate the Shreve order and strahler cumulated water surface}
 \usage{
-\S4method{stream_order}{River}(
-  object,
-  plot_me = TRUE,
-  from = 1,
-  to = nrow(object@river),
-  checksegment = NULL
-)
+\S4method{stream_order}{River}(object, plot_me = FALSE, checksegment = NULL)
 }
 \arguments{
-\item{plot_me}{If TRUE graphs are returned}
+\item{object}{An object inheriting from class river}
 
-\item{from}{the first line}
+\item{plot_me}{If TRUE graphs are returned, default FALSE.}
 
-\item{to}{the last line}
-
-\item{checksegment}{An idsegment to check, this will launch a graph of all the basin, provide
-outputs from .fn_idx_active and a message indicating at what level this segment is encountered.}
+\item{checksegment}{An idsegment (seaidsegment) to check only on a smaller basin,
+this will launch a graph from fn_idx_active and a message indicating at what level
+this segment is encountered.}
 }
 \description{
 Method to calculate the Shreve order and strahler cumulated water surface
@@ -29,4 +22,11 @@ Method to calculate the Shreve order and strahler cumulated water surface
 the function will select upstream segments and process from the source to the sea
 the column to fill in are called strahler, shreeve and surfacebvm2
 the surface of the unit bv is stored in surfavebvunitm2
+}
+\examples{
+stream_order(river_sudoang)
+# you can set more options with option(eda3.verbose = TRUE)
+\dontrun{
+stream_order(river_sudoang, plot_me = FALSE)
+}
 }

@@ -25,8 +25,12 @@ Imports:
     withr,
     RPostgres,
     stringr,
-    purrr
+    purrr,
+    sf
 Suggests: 
+    rmarkdown,
+    quarto,
+    DiagrammeR,
     testthat (>= 3.0.0)
 Config/testthat/edition: 3
 Collate: 
@@ -34,6 +38,7 @@ Collate:
     'Eda-Class.R'
     'Eda-generics.R'
     'Eda-Method.R'
+    'Eda-utils.R'
     'Eel-Class.R'
     'Hydropower-Class.R'
     'River-Class.R'
@@ -41,9 +46,14 @@ Collate:
     'River-Method.R'
     'Salmon-Class.R'
     'SilverEel-Class.R'
+    'SilverEel-Method.R'
+    'Smolt-Class.R'
     'data-column_mapping.R'
+    'data-countrycode.R'
+    'data-river_sudoang.R'
     'eda3-package.R'
     'import-standalone-purrr.R'
 Depends: 
-    R (>= 3.5)
+    R (>= 4.1.0)
 LazyData: true
+VignetteBuilder: quarto

@@ -61,4 +61,8 @@ README.html
 
 .dbeaver
 
+# temporary xlsx files
 ~$*.xlsx
+inst/doc
+
+tests/testthat/*.pdf

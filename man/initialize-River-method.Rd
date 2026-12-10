@@ -2,7 +2,7 @@
 % Please edit documentation in R/River-Class.R
 \name{initialize,River-method}
 \alias{initialize,River-method}
-\title{Initialize method}
+\title{initialize method for class \linkS4class{River}}
 \usage{
 \S4method{initialize}{River}(
   .Object,
@@ -12,6 +12,17 @@
   ...
 )
 }
+\arguments{
+\item{.Object}{An object of class River}
+
+\item{river_network}{The name of the river network}
+
+\item{country}{The Iso2c code of the country}
+
+\item{area}{Area code}
+
+\item{...}{Additional arguments passed to \linkS4class{Eda}}
+}
 \description{
-Initialize method
+initialize method for class \linkS4class{River}
 }
