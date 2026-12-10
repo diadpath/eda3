@@ -31,6 +31,12 @@
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
 <li class="nav-item"><a class="nav-link" href="reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
+<li><a class="dropdown-item" href="articles/class-hierarchy.html">class-hierarchy</a></li>
+  </ul>
+</li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
       </ul>
 <ul class="navbar-nav">
@@ -49,7 +55,8 @@
 </h1></div>
 <!-- badges: start -->
 
-<p>The goal of eda3 is to …</p>
+<p>This package corresponds to eda3.0 - multispecific EDA model adapted to multiple river networks</p>
+<p>THIS PACKAGE IS UNDER DEVELOPMENT =&gt; <strong><em>shifting from eda2.3 to eda3.0.</em></strong></p>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
@@ -59,15 +66,25 @@
 <span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"diadpath/eda"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
+<h2 id="data">Data<a class="anchor" aria-label="anchor" href="#data"></a>
+</h2>
+<p>This package contains the following data tables</p>
+<ul>
+<li>column_mapping: correspondence between sudoang (base eda format - and format for national tables), hydroshed and amber_salmon (mostly EU-hydro).</li>
+</ul>
+</div>
+<div class="section level2">
+<h2 id="classes">classes<a class="anchor" aria-label="anchor" href="#classes"></a>
+</h2>
+<p>This package contains the following example class</p>
+<ul>
+<li>river_sudoang: an example from Britany following the SUDOANG database format.</li>
+</ul>
+</div>
+<div class="section level2">
 <h2 id="example">Example<a class="anchor" aria-label="anchor" href="#example"></a>
 </h2>
 <p>This is a basic example which shows you how to solve a common problem:</p>
-<p>What is special about using <code>README.Rmd</code> instead of just <code>README.md</code>? You can include R chunks like so:</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co">#TODO</span></span></code></pre></div>
-<p>You’ll still need to render <code>README.Rmd</code> regularly, to keep <code>README.md</code> up-to-date. <code>devtools::build_readme()</code> is handy for this.</p>
-<p>You can also embed plots, for example:</p>
-<p>In that case, don’t forget to commit and push the resulting figure files, so they display on GitHub and CRAN.</p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="license">
@@ -98,6 +115,9 @@
 <h2 data-toc-skip>Developers</h2>
 <ul class="list-unstyled">
 <li>Cedric Briand <br><small class="roles"> Author, maintainer </small>   </li>
+<li>Marion Legrand <br><small class="roles"> Author </small>   </li>
+<li>Torbjön Säteberg <br><small class="roles"> Author </small>   </li>
+<li>Laurent Beaulaton <br><small class="roles"> Author </small>   </li>
 </ul>
 </div>
 
@@ -114,7 +134,7 @@
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Cedric Briand.</p>
+  <p>Developed by Cedric Briand, Marion Legrand, Torbjön Säteberg, Laurent Beaulaton.</p>
 </div>
 
 <div class="pkgdown-footer-right">

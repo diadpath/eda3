@@ -37,7 +37,7 @@ show(object)
 
 - object:
 
-  An object of class eda
+  An object of class `Eda`
 
 ## Slots
 
@@ -81,7 +81,7 @@ obj <- new("Eda", list("database" = "my_database", "host" = "localhost",
 "port" = 5432,"user" = "postgres", "password" = "Monpetitsecret" ))
 obj
 #> <Eda>
-#>   root_path: /home/runner/work/eda/eda
+#>   root_path: /home/runner/work/eda3/eda3
 #>   database: my_database
 #>   host: localhost
 #>   port: 5432
@@ -102,7 +102,7 @@ dir <-  withr::local_tempdir()
  print(obj) # shows the content of the object
  }
 #> <Eda>
-#>   root_path: /tmp/RtmpMyO8w3/file182119ba352f
+#>   root_path: /tmp/RtmpBuQLwf/file23e63721934f
 #>   database: my_database
 #>   host: localhost
 #>   port: 5432

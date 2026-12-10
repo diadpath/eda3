@@ -1,13 +1,10 @@
 # Load the table of an EDA object from the database
 
-stores the result in one of the class slot
+Load the table of an EDA object from the database
 
 ## Usage
 
 ``` r
-loaddb(object, ...)
-
-# S4 method for class 'Eda'
 loaddb(object, ...)
 ```
 
@@ -19,10 +16,8 @@ loaddb(object, ...)
 
 - ...:
 
-  Further arguments passed to methods.
+  Additional arguments.
 
-## Value
+## Note
 
-The [Eda](Eda-class.md) object with one or several slots filled.
-
-## Examples
+stores the result in one of the class slot

@@ -11,3 +11,9 @@ are S4 class.
 Authors:
 
 - Cedric Briand <cedric.briand@eaux-et-vilaine.bzh>
+
+- Marion Legrand <marion.legrand@logrami.fr>
+
+- Torbjön Säteberg <torbjorn.saterberg@slu.se>
+
+- Laurent Beaulaton <laurent.beaulaton@ofb.gouv.fr>
