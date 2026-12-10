@@ -59,7 +59,7 @@ setClass(
     msg <- character()
     required <- c("database", "host", "port", "user", "password")
     missing <- setdiff(required, names(object@base))
-    if (length(missing) >0)
+    if (length(missing) > 0)
       msg <- c(msg, paste("@base is missing element(s):",
                           paste(missing, collapse = ", ")))
     if ("port" %in% names(object@base)) {
@@ -88,7 +88,6 @@ setClass(
 setMethod(
   "initialize", "Eda",
   function(.Object, base = list(), root_path = character(0L), ...) {
-    .Object <- callNextMethod(.Object, ...)
     .Object@base <- base
     .Object@root_path <- if (length(root_path) == 0L) here::here() else root_path
 
@@ -116,9 +115,9 @@ setMethod(
         stop("credentials.yml is missing: ", paste(missing, collapse = ", "), call. = FALSE)
       }
       .Object@base <- as.list(cred)
-
     }
-    validObject(.Object)
+    # don't call it for daughter class the slots are not yet initialized
+    if (class(.Object) == "eda3") validObject(.Object)
     return(.Object)
   }
 )

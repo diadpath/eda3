@@ -13,9 +13,6 @@
 }
 \description{
 River class
-
-TODO initialize method
-Check consistency depending on river_network country and area
 }
 \section{Slots}{
 
@@ -34,6 +31,8 @@ Check consistency depending on river_network country and area
 \item{\code{area}}{\code{character}A vector of area loaded from the diadromous database}
 
 \item{\code{traveled_segments}}{vector of all segments traveled when going upstream,}
+
+\item{\code{shp}}{A table with key and geometry loaded for maps}
 }}
 
 \note{
@@ -42,16 +41,16 @@ Class inherited from \code{Eda} adapted to work with different river layers
 \examples{
 \dontrun{
 # credentials read from credentials.yml at the project root
-obj <- new("Rivers", country = "France")
+obj <- new("River", country = "France")
 # or supplied explicitly
-obj <- new("Rivers",
+obj <- new("River",
   base = list(database = "sudoang", host = "localhost", port = 5432,
-              user = "postgres", password = "secret"),#'
+              user = "postgres", password = "secret"),
   country = "France",
   river_network = "sudoang")
 obj <- loaddb(obj)
 }
 }
 \author{
-Cedric Briand \email{cedric.briand@eaux-et-vilane.bzh}
+Cedric Briand \email{cedric.briand@eaux-et-vilaine.bzh}
 }

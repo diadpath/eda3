@@ -12,12 +12,12 @@ loaddb(object, ...)
 \arguments{
 \item{object}{An \link[=Eda-class]{Eda} object.}
 
-\item{...}{Further arguments passed to methods.}
-}
-\value{
-The \link[=Eda-class]{Eda} object with one or several slots filled.
+\item{...}{Additional arguments.}
 }
 \description{
+Load the table of an EDA object from the database
+}
+\note{
 stores the result in one of the class slot
 }
 \examples{

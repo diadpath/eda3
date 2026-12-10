@@ -6,17 +6,17 @@
 \usage{
 \S4method{distance_sea}{River}(object, datafrontier = NULL)
 }
+\arguments{
+\item{object}{An object of class \code{River}}
+
+\item{datafrontier}{A data frame with distanceseam and idsegment identifying idegment localted at the border.}
+}
 \value{
-River
-pour debug object<-rios_dist
-troncons_bordure<-217937 # Spain (4452)
-troncons_bordure<-100072 # Portugal
-riosdata$downs_point <- ifelse(riosdata$dmer == 0, riosdata$target,  0)
-riosdata$downs_point\link{is.na(riosdata$downs_point)} <- 0
+An object of class River
 }
 \description{
 Method to calculate the distances from the sea
 }
 \author{
-Cedric Briand \email{cedric.briand@lavilaine.com}
+Cedric Briand \email{cedric.briand@eaux-et-vilaine.bzh}
 }

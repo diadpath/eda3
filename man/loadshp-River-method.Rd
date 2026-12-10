@@ -4,10 +4,16 @@
 \alias{loadshp,River-method}
 \title{loadshp method for class River}
 \usage{
-\S4method{loadshp}{River}(object, geom = "geom")
+\S4method{loadshp}{River}(object, schema, table, key = "idsegment", geom = "geom")
 }
 \arguments{
 \item{object}{an object of class River.}
+
+\item{schema}{the schema in the database from \code{schema}.\code{table}}
+
+\item{table}{the table in the database from \code{schema}.\code{table}}
+
+\item{key}{the primary key inthe th}
 
 \item{geom}{name of the geometry column default geom.}
 }

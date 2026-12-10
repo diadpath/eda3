@@ -6,27 +6,21 @@
 \usage{
 \S4method{stream_order}{River}(
   object,
-  silent = TRUE,
+  plot_me = TRUE,
   from = 1,
-  to = nrow(object@data),
+  to = nrow(object@river),
   checksegment = NULL
 )
 }
 \arguments{
+\item{plot_me}{If TRUE graphs are returned}
+
 \item{from}{the first line}
 
 \item{to}{the last line}
 
-\item{silent=}{if not the query appears}
-
-\item{vect}{a vector of gids (default to null)}
-}
-\value{
-River
-pour debug
-object<-rios_surf_sub ; silent<-FALSE;from=1;to=nrow(object@data)
-object<-rios_surf ; silent<-TRUE;from=1;to=nrow(object@data); checksegment=NULL
-checksegment<-'PT11784'
+\item{checksegment}{An idsegment to check, this will launch a graph of all the basin, provide
+outputs from .fn_idx_active and a message indicating at what level this segment is encountered.}
 }
 \description{
 Method to calculate the Shreve order and strahler cumulated water surface
@@ -35,7 +29,4 @@ Method to calculate the Shreve order and strahler cumulated water surface
 the function will select upstream segments and process from the source to the sea
 the column to fill in are called strahler, shreeve and surfacebvm2
 the surface of the unit bv is stored in surfavebvunitm2
-}
-\author{
-Cedric Briand \email{cedric.briand@lavilaine.com}
 }

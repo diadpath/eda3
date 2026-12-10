@@ -1,8 +1,12 @@
 Package: eda3
 Title: Methods to Build EDA model
 Version: 0.3.0.9000
-Authors@R: 
-    person("Cedric", "Briand", , "cedric.briand@eaux-et-vilaine.bzh", role = c("aut", "cre"))
+Authors@R: c(
+    person("Cedric", "Briand", , "cedric.briand@eaux-et-vilaine.bzh", role = c("aut", "cre")),
+    person("Marion", "Legrand", , "marion.legrand@logrami.fr", role = "aut"),
+    person("Torbjön", "Säteberg", , "torbjorn.saterberg@slu.se", role = "aut"),
+    person("Laurent", "Beaulaton", , "laurent.beaulaton@ofb.gouv.fr", role = "aut")
+  )
 Description: This package loads from electrofishing, river, dam and release database 
     and provide various functions to build the data for the models. Class are S4 class.
 License: GPL (>= 3)
@@ -18,24 +22,25 @@ Imports:
     here,
     knitr,
     yaml,
-    withr
+    withr,
+    RPostgres,
+    stringr,
+    purrr
 Suggests: 
     testthat (>= 3.0.0)
 Config/testthat/edition: 3
 Collate: 
     'Dam-Class.R'
     'Eda-Class.R'
-    'Eda-utils.R'
     'Eda-generics.R'
     'Eda-Method.R'
     'Eel-Class.R'
     'Hydropower-Class.R'
     'River-Class.R'
-    'River-Method.R'
     'River-utils.R'
+    'River-Method.R'
     'Salmon-Class.R'
     'SilverEel-Class.R'
-    'create_column_mapping.R'
     'data-column_mapping.R'
     'eda3-package.R'
     'import-standalone-purrr.R'

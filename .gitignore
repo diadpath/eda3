@@ -56,3 +56,9 @@ docs
 .DS_Store
 
 README.html
+
+# Eclipse of dbeaver
+
+.dbeaver
+
+~$*.xlsx

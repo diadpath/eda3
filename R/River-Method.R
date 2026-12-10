@@ -1,12 +1,14 @@
-#' @include River-Class.R River-Methods.R Eda-Class.R Eda-generics.R Eda-utils.R
+#' @include River-Class.R River-utils.R  Eda-Class.R Eda-generics.R
 NULL
 
 #' loaddb method for class Rivers
 #'
 #' @note Connection information comes from `object@base` (see class `Eda`) and the
 #' method uses the river_network defined in the class.
-#' @param object an object of class River
-#' @param selected_eda_column a vector of eda columns following the eda naming
+#' @param object An object of class River
+#' @param schema the schema in the database from `schema`.`table`
+#' @param table the table in the database from `schema`.`table`
+#' @param selected_eda_columns A vector of eda columns following the eda naming
 #' convention (see `column_mapping`) to be used in further modelling when loading
 #' one of the river networks
 #' default sudoang, possible values hydrosheds
@@ -15,51 +17,33 @@ setMethod(
   "loaddb",
   signature = signature("River"),
   definition = function(object,
+                        schema,
+                        table,
                         selected_eda_columns
                         ) {
+    if (is.null(selected_eda_columns)) stop("Provide a vector of the selected columns")
     river_network <- object@river_network
-    con <- .eda_connect(object)
+    con <- eda_connect(object)
     on.exit(DBI::dbDisconnect(con), add = TRUE)
+
 
     select_clause <- .build_select_mapping(
       con,
       selected_eda_columns,
       river_network
     )
-
-    select <- glue::glue_sql(
-      "SELECT  {`select_clause`*}",
+      select <- glue::glue_sql(
+      "SELECT  {select_clause}",
       .con = con)
 
     # Build the filters as a list of conditions combined first with WHERE THEN AND
 
-    conditions <- character(0L)
-    country <- .eda_country(object@country)
-    if (length(country) > 0L) {
-      conditions <- c(conditions,
-                      as.character(glue::glue_sql("rn.country IN ({country*})", .con = con)))
-    }
-    if (length(object@emu) > 0L) {
-      emu <- object@emu
-      conditions <- c(conditions,
-                      as.character(glue::glue_sql("emu IN ({emu*})", .con = con)))
-    }
-    if (length(object@basin) > 0L) {
-      basin <- object@basin
-      conditions <- c(conditions,
-                      as.character(glue::glue_sql("basin IN ({basin*})", .con = con)))
-    }
-    where <- if (length(conditions)) {
-      paste("WHERE", paste(conditions, collapse = " AND "))
-    } else {
-      ""
-    }
-    order_by <- paste0("ORDER BY rn.", object@prkey)
-    sql <- paste(select, where, order_by, sep = "\n")
 
+
+    message(paste(sql, "\n"))
     t1 <- Sys.time()
-    object@data <- DBI::dbGetQuery(con, sql)
-    cat(paste(sql, "\n"))
+    object@river <- DBI::dbGetQuery(con, sql)
+
     cat(paste("time for query (mins)",
               round(difftime(Sys.time(), t1, units = "mins"), 1), "\n"))
     return(object)
@@ -67,12 +51,19 @@ setMethod(
 )
 
 
+
+
 #' loadshp method for class River
 #'
 #' Fills `@shp` with the primary key and the geometry of the river segments.
 #' Connection information comes from `object@base`.
 #' @param object an object of class River.
+#' @param schema the schema in the database from `schema`.`table`
+#' @param table the table in the database from `schema`.`table`
+#' @param key the primary key inthe th
 #' @param geom name of the geometry column default geom.
+#' @importFrom stringr str_c
+#' @importFrom sf st_read
 setMethod(
   "loadshp",
   signature = signature("River"),
@@ -84,15 +75,14 @@ setMethod(
     con <- .eda_connect(object)
     on.exit(DBI::dbDisconnect(con), add = TRUE) # single disconnect
 
-    basin  <- object@basin
     country    <- object@country
     area <- object@area
-    country   <- .eda_country(object@country)
+    country   <- .eda_country(object@country) # see River-utils.R
+
 
     select <- glue::glue_sql(
-      "SELECT r.{`key`}, {`geom`} FROM {`schema`}.{`table`} r
-       JOIN {`schema`}.{`table2`} r1 ON r.{`key`} = r1.{`key`}",
-      .con = con
+      "SELECT r.{`key`}, {`geom`} FROM {`schema`}.{`table`} r",
+       .con = con
     )
     where <- if (length(country) > 0L) {
       glue::glue_sql(" WHERE country IN ({country*})", .con = con)
@@ -111,14 +101,10 @@ setMethod(
 )
 
 #' Method to calculate the distances from the sea
-#' @return River
-#' pour debug object<-rios_dist
-#' troncons_bordure<-217937 # Spain (4452)
-#' troncons_bordure<-100072 # Portugal
-#' riosdata$downs_point <- ifelse(riosdata$dmer == 0, riosdata$target,  0)
-#' riosdata$downs_point[is.na(riosdata$downs_point)] <- 0
+#' @param object An object of class `River`
+#' @param datafrontier A data frame with distanceseam and idsegment identifying idegment localted at the border.
+#' @return An object of class River
 #' @author Cedric Briand \email{cedric.briand@@eaux-et-vilaine.bzh}
-
 setMethod(
   "distance_sea",
   signature = signature("River"),
@@ -133,7 +119,7 @@ setMethod(
       }
     }
     riosdata <-
-      object@data # plus facile pour la dbug d'avoir le nom utilis dans le prg de test
+      object@river # plus facile pour la dbug d'avoir le nom utilis dans le prg de test
 
     if (is.null(datafrontier)) {
       troncons_bordure <- riosdata[riosdata$isfrontier, "idsegment"]
@@ -147,19 +133,18 @@ setMethod(
       return(match(tr, riosdata[, col])[!is.na(match(tr, riosdata[, col]))])
     }
     # fonction qui renvoit logique pour extraire de la table riosdata les donnes correspondant aux tronons tr pour une colonne donne
-    # tr ne peut pas avoir de rptitions mais peut correspondre  plusieurs lignes dans riosdata
+    # tr ne peut pas avoir de repetitions mais peut correspondre  plusieurs lignes dans riosdata
     drain_in_tr <- function(tr, col) {
       return(riosdata[, col] %in% tr)
     }
     # Creation d'un barre de progression
-    progres <- winProgressBar(
-      title = "progression parcours Rios",
-      label = paste("progression",
-                    min = 0,
-                    max = 1
-      ),
+    progres <- txtProgressBar(
+      min = 0,
+      max = 1,
+      title = "Progress of river mapping",
+      label = "Init ...",
       initial = 0,
-      width = 400
+      style = 3
     )
     troncon_mer <- riosdata[as.logical(riosdata$issea), "idsegment"]
     cur_seg <- c(troncons_bordure, troncon_mer)
@@ -186,7 +171,7 @@ setMethod(
     while (length(cur_seg) != 0) {
       step <- step + 1
       # set progress bar
-      setWinProgressBar(
+      utils::settxtProgressBar(
         progres,
         length(traveled_segments) / nrow(riosdata),
         label = paste(
@@ -228,11 +213,9 @@ setMethod(
       # loop
       cur_seg <- upst_seg
     } # end while
-
-
     close(progres)
     # stopifnot(length(unique(traveled_segments))==nrow(riosdata))
-    object@data <- riosdata
+    object@river <- riosdata
     object@traveled_segments <- traveled_segments
     return(object)
   }
@@ -243,108 +226,40 @@ setMethod(
 #' @note the function will select upstream segments and process from the source to the sea
 #' the column to fill in are called strahler, shreeve and surfacebvm2
 #' the surface of the unit bv is stored in surfavebvunitm2
-#' @param silent= if not the query appears
+#' @param plot_me If TRUE graphs are returned
 #' @param from the first line
 #' @param to the last line
-#' @param vect a vector of gids (default to null)
-#' @return River
-#' pour debug
-#' object<-rios_surf_sub ; silent<-FALSE;from=1;to=nrow(object@data)
-#' object<-rios_surf ; silent<-TRUE;from=1;to=nrow(object@data); checksegment=NULL
-#'  checksegment<-'PT11784'
+#' @param checksegment An idsegment to check, this will launch a graph of all the basin, provide
+#' outputs from .fn_idx_active and a message indicating at what level this segment is encountered.
+#' @importFrom grDevices dev.list dev.set dev.prev dev.off graphics.off
 setMethod(
   "stream_order",
   signature = signature("River"),
   definition = function(object,
-                        silent = TRUE,
+                        plot_me = TRUE,
                         from = 1,
-                        to = nrow(object@data),
+                        to = nrow(object@river),
                         checksegment = NULL) {
-    progres <- winProgressBar(
+    progres <- utils::txtProgressBar(
       title = "progression noeuds",
-      label = paste("progression",
-                    min = 0,
-                    max = 1
-      ),
       initial = 0,
-      width = 400
+      style = 3
     )
 
-    sumstrahler <- function(x) {
-      maxstrahler <- max(x, na.rm = TRUE)
-      # if there are two number at the max rank strahler change order
-      strahler <- maxstrahler
-      if (sum(x == maxstrahler) > 1) {
-        strahler <- maxstrahler + 1
-      }
-      return(strahler)
-    } # sumstrahler(c(1,1));sumstrahler(c(1,3)); sumstrahler(1)
 
-    # function for two vectors of the same length
-
-    # function which returns the index of active segments in the dataset
-    # argument keep the index removing all segments with problems (sea, frontier or NA)
-    # returns an index of how to choose the segments on the whole dataset
-    fn_idx_active <- function(mtchup, keep, checksegment) {
-      # segments upstream from checksegment
-      # first filter downstream segments
-      downstream_segments <-
-        rios$nextdownidsegment[mtchup][keep] # mtchup=boolean indicating active segments; keep= boolean indicating if some segments(sea, frontier or NA) should not be included
-      uk_downstream_segments <-
-        unique(downstream_segments) # unique downstream segments
-      upstream_segments_all <-
-        rios$idsegment[rios$nextdownidsegment %in% uk_downstream_segments] # active segments
-      downstream_segments_all <-
-        rios$nextdownidsegment[rios$nextdownidsegment %in% uk_downstream_segments] # downstream segments both for current active segments and other potential segments
-      count_all <-
-        data.frame(
-          "Ntot" = as.numeric(
-            tapply(upstream_segments_all, downstream_segments_all, length)
-          ),
-          "nextdownidsegment" = names(
-            tapply(upstream_segments_all, downstream_segments_all, length)
-          )
-        ) # count on the total number of upstream segments to a given downstream segment
-      count_current <-
-        data.frame(
-          "Ncurrent" = as.numeric(tapply(
-            rios$idsegment[mtchup][keep], downstream_segments, length
-          )),
-          "nextdownidsegment" = names(tapply(
-            rios$idsegment[mtchup][keep], downstream_segments, length
-          ))
-        ) # count on the number of upstream segments for the active paths
-      count <- merge(count_all, count_current)
-      if (!is.null(checksegment)) {
-        if (checksegment %in% count$nextdownidsegment) {
-          cat(paste(count[count$nextdownidsegment == checksegment, ], collapse = "||", "\n"))
-        }
-      }
-      # we only keep the segments that are actually run
-      if (nrow(count) > 0) {
-        downstream_segments_active <-
-          count$nextdownidsegment[count$Ntot == count$Ncurrent] # idsegments where those counts are equal
-      } else {
-        return(rep(FALSE, nrow(rios)))
-      }
-      activeidx <-
-        rios$nextdownidsegment %in% downstream_segments_active # boolean indicating which segments to check next!
-      return(activeidx)
-    }
-
-    rios <- object@data
+    rios <- object@river
     rios <-
       rios[order(rios$idsegment), ] # As I'm adding later some values from tapply, this is very important
     traveled_segments <- vector()
     upstream_segments <-
       rios$idsegment[(as.logical(rios$issource) &
-                        !as.logical(rios$isendoreic))]
-    seaidsegments <- rios$idsegment[as.logical(rios$issea)]
+                        !as.logical(rios$isendoreic)) %in% TRUE]
+    seaidsegments <- rios$idsegment[as.logical(rios$issea) %in% TRUE]
     frontieridsegments <-
       rios$idsegment[as.logical(rios$isfrontier) &
-                       !is.na(rios$isfrontier)]
+                       !is.na(rios$isfrontier) %in% TRUE]
     frontieridsegmentsdownstream <-
-      rios$nextdownidsegment[as.logical(rios$isfrontier)]
+      rios$nextdownidsegment[as.logical(rios$isfrontier) %in% TRUE]
     # need also to remove those segments that will be called as nextdownidsegment
     frontieridsegmentsdownstream <-
       frontieridsegmentsdownstream[!is.na(frontieridsegmentsdownstream)]
@@ -371,14 +286,8 @@ setMethod(
 
     mtchup <- rios$idsegment %in% upstream_segments # | rios$idsegment%in%frontieridsegments
     current_segments <- upstream_segments
-    if (!silent) {
+    if (!plot_me) {
       graphics.off()
-      X11(
-        width = 4,
-        height = 4,
-        xpos = 0,
-        ypos = 0
-      )
       nf <- layout(matrix(c(1, 2, 3)))
       # layout.show(nf)
       hist(rios$strahler[current_segments %in% rios$idsegment])
@@ -390,53 +299,27 @@ setMethod(
         loadshp(object) # remplit le @shp avec juste id_segment et geom
       shp <-
         merge(object@shp, rios[, c(
-          object@prkey,
+          "idsegment",
           "strahler",
           "shreeve",
           "surfacebvm2",
           "distancesourcem"
         )], by = "idsegment")
-      x11(
-        width = 4,
-        height = 4,
-        xpos = 500,
-        ypos = 0
-      )
-      plot(shp[c("strahler")], lwd = 2)
-      x11(
-        width = 4,
-        height = 4,
-        xpos = 0,
-        ypos = 500
-      )
-      plot(shp[c("shreeve")], lwd = 2)
-      x11(
-        width = 4,
-        height = 4,
-        xpos = 500,
-        ypos = 500
-      )
+      grDevices::dev.new()
+      graphics::plot(shp[c("strahler")], lwd = 2)
+      grDevices::dev.new()
+      graphics::plot(shp[c("shreeve")], lwd = 2)
+      grDevices::dev.new()
       shp$surfacebvm2 <- shp$surfacebvm2 + 0.1
-      plot(shp[c("surfacebvm2")], logz = TRUE, lwd = 2)
-      x11(
-        width = 4,
-        height = 4,
-        xpos = 500,
-        ypos = 500
-      )
-      plot(shp[c("distancesourcem")], lwd = 2)
+      graphics::plot(shp[c("surfacebvm2")], logz = TRUE, lwd = 2)
+      grDevices::dev.new()
+      graphics::plot(shp[c("distancesourcem")], lwd = 2)
       # Sys.sleep(10)
     }
 
     if (!is.null(checksegment)) {
       theseaidsegment <- rios[rios$idsegment == checksegment, "seaidsegment"]
-      graphics.off()
-      X11(
-        width = 4,
-        height = 4,
-        xpos = 0,
-        ypos = 0
-      )
+      grDevices::dev.new()
       nf <- layout(matrix(c(1, 2, 3)))
       # layout.show(nf)
       hist(rios$strahler[current_segments %in% rios$idsegment])
@@ -449,41 +332,22 @@ setMethod(
       shp <-
         merge(object@shp, rios[rios$seaidsegment == theseaidsegment &
                                  !is.na(rios$seaidsegment), c(
-                                   object@prkey,
+                                   "idsegment",
                                    "strahler",
                                    "shreeve",
                                    "surfacebvm2",
                                    "distancesourcem"
                                  )], by = "idsegment")
-      x11(
-        width = 4,
-        height = 4,
-        xpos = 500,
-        ypos = 0
-      )
-      plot(shp[c("strahler")])
-      x11(
-        width = 4,
-        height = 4,
-        xpos = 0,
-        ypos = 500
-      )
-      plot(shp[c("shreeve")])
-      x11(
-        width = 4,
-        height = 4,
-        xpos = 500,
-        ypos = 500
-      )
+      grDevices::dev.new()
+      graphics::plot(shp[c("strahler")])
+      grDevices::dev.new()
+      graphics::plot(shp[c("shreeve")])
       shp$surfacebvm2 <- shp$surfacebvm2 + 0.1
-      plot(shp[c("surfacebvm2")], logz = TRUE)
-      x11(
-        width = 4,
-        height = 4,
-        xpos = 500,
-        ypos = 500
-      )
-      plot(shp[c("distancesourcem")])
+      grDevices::dev.new()
+      graphics::plot(shp[c("surfacebvm2")], logz = TRUE)
+      grDevices::dev.new()
+      graphics::plot(shp[c("distancesourcem")])
+      grDevices::dev.off()
     }
     # initialize variables
     traveled_segments <- current_segments
@@ -496,7 +360,7 @@ setMethod(
     while (length(current_segments) > 0) {
       level <- level + 1
       i <- length(traveled_segments)
-      setWinProgressBar(
+      utils::setTxtProgressBar(
         progres,
         i / length(rios$idsegment),
         label = paste(
@@ -535,8 +399,8 @@ setMethod(
 
       keep <-
         nonna # &  nonfrontierdownstream	 #nonsea & nonfrontier &
-      # returns an index calculated based on downstream_segments and indicating which downstreamsegments have all ancerstors
-      activeidx <- fn_idx_active(mtchup, keep, checksegment)
+      # returns an index calculated based on downstream_segments and indicating which downstreamsegments have all ancestors
+      activeidx <- .fn_idx_active(mtchup, keep, checksegment)
       # from now on only working with those ancestors
       # test <- 'SP298445'%in%rios$nextdownidsegment[activeidx]| 'PT76749'%in%rios$nextdownidsegment[activeidx]
       # 	if (test) browser()
@@ -547,7 +411,7 @@ setMethod(
                  TRUE
         )
       sum_strahler_rank <-
-        tapply(rios$strahler[activeidx], rios$nextdownidsegment[activeidx], sumstrahler)
+        tapply(rios$strahler[activeidx], rios$nextdownidsegment[activeidx], .sumstrahler)
       sum_surfacebvm2 <-
         tapply(rios$surfacebvm2[activeidx], rios$nextdownidsegment[activeidx], sum,
                na.rm =
@@ -597,7 +461,7 @@ setMethod(
       rios$distancesourcem[nam[!is.na(nam)]] <-
         sum_distancesourcem[!is.na(nam)] + lengthnam
 
-      if (!silent) {
+      if (!plot_me) {
         dev.set(dev.list()[1])
         hist(rios$strahler[current_segments %in% rios$idsegment])
         hist(rios$shreeve[current_segments %in% rios$idsegment])
@@ -606,7 +470,7 @@ setMethod(
                      rios[
                        ,
                        c(
-                         object@prkey,
+                         "idsegment",
                          "strahler",
                          "shreeve",
                          "surfacebvm2",
@@ -615,26 +479,26 @@ setMethod(
                      ],
                      by = "idsegment"
         )
-        dev.set(dev.next())
-        plot(shp[c("strahler")],
+        grDevices::dev.set(grDevices::dev.next())
+        graphics::plot(shp[c("strahler")],
              main = str_c("strahler, level ", level),
              lwd = 2
         )
-        dev.set(dev.next())
-        plot(shp[c("shreeve")],
+        grDevices::dev.set(grDevices::dev.next())
+        graphics::plot(shp[c("shreeve")],
              main = str_c("shreeve , level ", level),
              lwd = 2
         )
-        dev.set(dev.next())
+        grDevices::dev.set(grDevices::dev.next())
         shp$surfacebvm2 <- shp$surfacebvm2 / 10^6 + 0.1
-        plot(
+        graphics::plot(
           shp[c("surfacebvm2")],
           logz = TRUE,
           main = str_c("Surface km2 log scale, level ", level),
           lwd = 2
         )
         dev.set(dev.next())
-        plot(shp[c("distancesourcem")],
+        graphics::plot(shp[c("distancesourcem")],
              main = str_c("distance source (m) , level ", level),
              lwd = 2
         )
@@ -652,7 +516,7 @@ setMethod(
                          rios$seaidsegment == theseaidsegment &
                            !is.na(rios$seaidsegment),
                          c(
-                           object@prkey,
+                           "idsegment",
                            "strahler",
                            "shreeve",
                            "surfacebvm2",
@@ -661,18 +525,18 @@ setMethod(
                        ],
                        by = "idsegment"
           )
-          x11()
-          plot(shp[c("strahler")], main = str_c("strahler, level ", level))
-          x11()
-          plot(shp[c("shreeve")], main = str_c("shreeve , level ", level))
-          x11()
+          grDevices::dev.new()
+          graphics::plot(shp[c("strahler")], main = str_c("strahler, level ", level))
+          grDevices::dev.new()
+          graphics::plot(shp[c("shreeve")], main = str_c("shreeve , level ", level))
+          grDevices::dev.new()
           shp$surfacebvm2 <- shp$surfacebvm2 / 10^6 + 0.1
-          plot(shp[c("surfacebvm2")],
+          graphics::plot(shp[c("surfacebvm2")],
                logz = TRUE,
                main = str_c("Surface km2 log scale, level ", level)
           )
-          x11()
-          plot(shp[c("distancesourcem")], main = str_c("distance source (m) , level ", level))
+          grDevices::dev.new()
+          graphics::plot(shp[c("distancesourcem")], main = str_c("distance source (m) , level ", level))
           # browser()
         }
       }
@@ -693,7 +557,7 @@ setMethod(
         countforbreakfinal <- countforbreakfinal + 1
       }
       if (countforbreakfinal == 2) {
-        break()
+        break
       }
       print(nb)
     }
@@ -705,7 +569,7 @@ setMethod(
                      rios$seaidsegment == theseaidsegment &
                        !is.na(rios$seaidsegment),
                      c(
-                       object@prkey,
+                       "idsegment",
                        "strahler",
                        "shreeve",
                        "surfacebvm2",
@@ -714,22 +578,22 @@ setMethod(
                    ],
                    by = "idsegment"
       )
-      x11()
-      plot(shp[c("strahler")], main = str_c("strahler, level ", level))
-      x11()
-      plot(shp[c("shreeve")], main = str_c("shreeve , level ", level))
-      x11()
+      grDevices::dev.new()
+      graphics::plot(shp[c("strahler")], main = str_c("strahler, level ", level))
+      grDevices::dev.new()
+      graphics::plot(shp[c("shreeve")], main = str_c("shreeve , level ", level))
+      grDevices::dev.new()
       shp$surfacebvm2 <- shp$surfacebvm2 / 10^6 + 0.1
-      plot(shp[c("surfacebvm2")],
+      graphics::plot(shp[c("surfacebvm2")],
            logz = TRUE,
            main = str_c("Surface km2 log scale, level ", level)
       )
-      x11()
-      plot(shp[c("distancesourcem")], main = str_c("distance source (m) , level ", level))
+      grDevices::dev.new()
+      graphics::plot(shp[c("distancesourcem")], main = str_c("distance source (m) , level ", level))
     }
 
 
-    object@data <- rios
+    object@river <- rios
     return(object)
   }
 )
@@ -737,82 +601,37 @@ setMethod(
 
 #' Method to calculate the silver eel production, adapted from stream_order
 #' @note the function will select upstream segments and process from the source to the sea
+#' @param object an object of class `River`
+#' @param checksegment A vector of idsegments for which a check
 #' the column to fill
+
 #' @return River
 #' pour debug
 #' object<-rios_surf
-setGeneric(
-  "silver_eel_production",
-  def = function(object, ...) {
-    standardGeneric("silver_eel_production")
-  }
-)
+#' @importFrom utils txtProgressBar setTxtProgressBar
+#'
 setMethod(
   "silver_eel_production",
   signature = signature("River"),
   definition = function(object, checksegment = NULL) {
-    progres <- winProgressBar(
+    progres <- utils::txtProgressBar(
       title = "progression noeuds",
-      label = paste("progression",
-                    min = 0,
-                    max = 1
-      ),
       initial = 0,
-      width = 400
+      style = 3
     )
 
-
-    # function for two vectors of the same length
-
-    # function which returns the index of active segments in the dataset
-    # argument keep the index removing all segments with problems (sea, frontier or NA)
-    # returns an index of how to choose the segments on the whole dataset
-    fn_idx_active <- function(mtchup, keep, checksegment) {
-      # segments upstream from checksegment
-      # first filter downstream segments
-      downstream_segments <- rios$nextdownidsegment[mtchup][keep]
-      uk_downstream_segments <- unique(downstream_segments)
-      upstream_segments_all <-
-        rios$idsegment[rios$nextdownidsegment %in% uk_downstream_segments] # 72
-      downstream_segments_all <-
-        rios$nextdownidsegment[rios$nextdownidsegment %in% uk_downstream_segments]
-      count_all <-
-        data.frame(
-          "Ntot" = as.numeric(
-            tapply(upstream_segments_all, downstream_segments_all, length)
-          ),
-          "nextdownidsegment" = names(
-            tapply(upstream_segments_all, downstream_segments_all, length)
-          )
-        )
-      count_current <-
-        data.frame(
-          "Ncurrent" = as.numeric(tapply(
-            rios$idsegment[mtchup][keep], downstream_segments, length
-          )),
-          "nextdownidsegment" = names(tapply(
-            rios$idsegment[mtchup][keep], downstream_segments, length
-          ))
-        )
-      count <- merge(count_all, count_current)
-      if (!is.null(checksegment)) {
-        if (checksegment %in% count$nextdownidsegment) {
-          cat(paste(count[count$nextdownidsegment == checksegment, ], collapse = "||", "\n"))
-        }
-      }
-      # we only keep the segments that are actually run
-      if (nrow(count) > 0) {
-        downstream_segments_active <-
-          count$nextdownidsegment[count$Ntot == count$Ncurrent]
-      } else {
-        return(rep(FALSE, nrow(rios)))
-      }
-      activeidx <-
-        rios$nextdownidsegment %in% downstream_segments_active
-      return(activeidx)
+    required <- c("nextdownidsegment",
+               "wettedsurfaceotherm2",
+               "wettedsurfacem2",
+               "isfrontier",
+               "isendoreic",
+               "isea")
+    missing <- required[!required %in% colnames(object@river)]
+    if (length(missing) > 0){
+      stop(sprintf("column %s required in River@river to calculate the Silver eel production", paste(missisng, collapse = ", ")))
     }
 
-    rios <- object@data
+    rios <- object@river
     rios <-
       rios[order(rios$idsegment), ] # As I'm adding later some values from tapply, this is very important
     traveled_segments <- vector()
@@ -833,34 +652,24 @@ setMethod(
     # calculation nsilver in many categories
     rios$wettedsurfaceotherm2[is.na(rios$wettedsurfaceotherm2)] <- 0
     rios$wettedsurfacem2[is.na(rios$wettedsurfacem2)] <- 0
-    rios$coeffwettedsurfaceother[is.na(rios$coeffwettedsurfaceother)] <-
-      1
-    rios$nfemale300450 <-
-      rios$pfemale300450 * rios$density * (rios$wettedsurfaceotherm2 * rios$coeffwettedsurfaceother + rios$wettedsurfacem2)
-    rios$nfemale450600 <-
-      rios$pfemale450600 * rios$density * (rios$wettedsurfaceotherm2 * rios$coeffwettedsurfaceother + rios$wettedsurfacem2)
-    rios$nfemale600750 <-
-      rios$pfemale600750 * rios$density * (rios$wettedsurfaceotherm2 * rios$coeffwettedsurfaceother + rios$wettedsurfacem2)
-    rios$nfemale750 <-
-      rios$pfemale750 * rios$density * (rios$wettedsurfaceotherm2 * rios$coeffwettedsurfaceother + rios$wettedsurfacem2)
-    rios$nmale150300 <-
-      rios$pmale150300 * rios$density * (rios$wettedsurfaceotherm2 * rios$coeffwettedsurfaceother + rios$wettedsurfacem2)
-    rios$nmale300450 <-
-      rios$pmale300450 * rios$density * (rios$wettedsurfaceotherm2 * rios$coeffwettedsurfaceother + rios$wettedsurfacem2)
-    rios$nmale450600 <-
-      rios$pmale450600 * rios$density * (rios$wettedsurfaceotherm2 * rios$coeffwettedsurfaceother + rios$wettedsurfacem2)
-    rios$nsilver150300 <-
-      rios$psilver150300 * rios$density * (rios$wettedsurfaceotherm2 * rios$coeffwettedsurfaceother + rios$wettedsurfacem2)
-    rios$nsilver300450 <-
-      rios$psilver300450 * rios$density * (rios$wettedsurfaceotherm2 * rios$coeffwettedsurfaceother + rios$wettedsurfacem2)
-    rios$nsilver450600 <-
-      rios$psilver450600 * rios$density * (rios$wettedsurfaceotherm2 * rios$coeffwettedsurfaceother + rios$wettedsurfacem2)
-    rios$nsilver600750 <-
-      rios$psilver600750 * rios$density * (rios$wettedsurfaceotherm2 * rios$coeffwettedsurfaceother + rios$wettedsurfacem2)
-    rios$nsilver750 <-
-      rios$psilver750 * rios$density * (rios$wettedsurfaceotherm2 * rios$coeffwettedsurfaceother + rios$wettedsurfacem2)
-    rios$nsilver <-
-      rios$psilver * rios$density * (rios$wettedsurfaceotherm2 * rios$coeffwettedsurfaceother + rios$wettedsurfacem2)
+    rios$coeffwettedsurfaceother[is.na(rios$coeffwettedsurfaceother)] <-  1
+    classes <- c("female300450",
+                 "female450600",
+                 "female600750",
+                 "female750",
+                 "male150300",
+                 "male300450",
+                 "male450600",
+                 "nsilver150300",
+                 "nsilver300450",
+                 "nsilver450600",
+                 "nsilver600750",
+                 "nsilver750",
+                 "nsilver")
+    eff <- rios$density * (rios$wettedsurfaceotherm2 * rios$coeffwettedsurfaceother +
+                             rios$wettedsurfacem2)
+    for (cl in classes) rios[[stringr::str_c("n", cl)]] <- rios[[stringr::str_c("p", cl)]] * eff
+
 
     # to check that sums are OK
     # ex(head(cbind(rios[,c("psilver150300","psilver300450", "psilver450600","psilver600750","psilver750")],rios$psilver),50))
@@ -912,7 +721,7 @@ setMethod(
     while (length(current_segments) > 0) {
       level <- level + 1
       i <- length(traveled_segments)
-      setWinProgressBar(
+      utils::setTxtProgressBar(
         progres,
         i / length(rios$idsegment),
         label = paste(
@@ -952,7 +761,7 @@ setMethod(
       keep <-
         nonna # &  nonfrontierdownstream	 #nonsea & nonfrontier &
       # returns an index calculated based on downstream_segments and indicating which downstreamsegments have all ancestors
-      activeidx <- fn_idx_active(mtchup, keep, checksegment)
+      activeidx <- .fn_idx_active(mtchup, keep, checksegment)
       # from now on only working with those ancestors
       # test <- 'SP298445'%in%rios$nextdownidsegment[activeidx]| 'PT76749'%in%rios$nextdownidsegment[activeidx]
       # 	if (test) browser()
@@ -1034,7 +843,7 @@ setMethod(
         "cnsilver"
       )
 
-      for (i in 1:length(thelabs)) {
+      for (i in seq_along(thelabs)) {
         thelab <- thelabs[i]
         thecumlab <- thecumlabs[i]
         rios <- fncalccumul(rios, lab = thelab, cumlab = thecumlab)
@@ -1057,121 +866,48 @@ setMethod(
         countforbreakfinal <- countforbreakfinal + 1
       }
       if (countforbreakfinal == 2) {
-        break()
+        break
       }
       print(nb)
     }
     close(progres)
-    object@data <- rios
+    object@river <- rios
     return(object)
   }
 )
 
-#' Method to calculate the smolt production, adapted from stream_order
-#' @note the function will select upstream segments and process from the source to the sea
-#' the column to fill
-#' @return River
-#' @author Cedric Briand \email{cedric.briand@@eaux-et-vilaine.bzh}
-setGeneric(
-  "silver_eel_production",
-  def = function(object, ...) {
-  })
 
 
-
-#' map method
+#' eda_map method for Rivers
 #' @note first load the shp corresponding to bv then plots the variable
+#' @param object An object of class `River`
+#' @param var The name of the variable, one of shreeve or strahler
 #' @return NULL
 setMethod(
-  "map",
+  "eda_map",
   signature = signature("River"),
   definition = function(object,
                         var = c("shreeve", "strahler")) {
+    var <- match.arg(var)
     # cat(str_c("1- loading data from postgis using loadshp method ))
     object <-
-      loadshp(object) # remplit le @shp avec juste id_segment et geom
+      loadshp(object) # fills  @shp with just idsegment and geom
     shp <-
-      merge(object@shp, object@data[, c(object@prkey, var)], by = "idsegment")
-    layout(matrix(1:2, ncol = 2, nrow = length(var)))
-    plot(shp[var], breaks = "hclust")
+      merge(object@shp, object@river[, c("idsegment", var)], by = "idsegment")
+    graphics::layout(matrix(1:2, ncol = 2, nrow = length(var)))
+    graphics::plot(shp[var], breaks = "hclust")
     # sf.colors(10)
     NULL
   }
 )
 
-
-
-
-# object <- rios
+#' eda_river method
+#' @param object An object of class `River`
+#' @return The data frame of rivers
 setMethod(
-  "loadshp",
+  "eda_river",
   signature = signature("River"),
-  definition = function(object,
-                        geom = "geom") {
-    # open connexion for glue_sql
-    con <- DBI::dbConnect(
-      drv = RPostgres::Postgres(),
-      host = getOption("eda.host"),
-      dbname = getOption("eda.dbname"),
-      user = getOption("eda.user"),
-      password = getOption("eda.password")
-    )
-    on.exit(dbDisconnect(con))
-    # name of the layer according to zonegeo
-    schema <- object@schema
-    table <- "rn"
-    table2 <- "rna"
-    basin <- object@basin
-    emu <- object@emu
-
-    layer <- paste0(schema, ".", table)
-    if (length(object@zonegeo > 0)) {
-      level_key <-
-        c(
-          "France" = "FR",
-          "Spain" = "SP",
-          "Portugal" = "PT"
-        )
-      zone <- dplyr::recode(object@zonegeo, !!!level_key)
-    } else {
-      zone <- "all"
-    }
-
-
-    key <- object@prkey
-
-    # query the where clause serves nothing but this way I have two and clauses
-
-    select <-
-      glue::glue_sql(
-        "select r.{`key`}, {`geom`} from {`schema`}.{`table`} r
-							join {`schema`}.{`table2`} r1 ON r.{`key`}=r1.{`key`}
-							",
-        .con = con
-      )
-    if (zone != "all") {
-      where <- glue::glue_sql(.con = con, "WHERE country= {zone}")
-    } else {
-      where <- " WHERE TRUE"
-    }
-    if (length(basin) > 0) {
-      and1 <- glue::glue_sql(" AND basin in ({basin*})", .con = con)
-    } else {
-      and1 <- " AND TRUE"
-    }
-    if (length(emu) > 0) {
-      and2 <- glue::glue_sql(" AND emu in ({emu*})", .con = con)
-    } else {
-      and2 <- " AND TRUE"
-    }
-
-    query <- glue::glue(select, where, and1, and2)
-    object@shp <- st_read(
-      dsn = con,
-      query = query
-    )
-
-    dbDisconnect(con)
-    return(object)
+  definition = function(object, ...) {
+    object@river
   }
 )

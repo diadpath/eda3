@@ -7,9 +7,9 @@
 \S4method{loaddb}{River}(object, selected_eda_columns)
 }
 \arguments{
-\item{object}{an object of class River}
+\item{object}{An object of class River}
 
-\item{selected_eda_column}{a vector of eda columns following the eda naming
+\item{selected_eda_columns}{A vector of eda columns following the eda naming
 convention (see \code{column_mapping}) to be used in further modelling when loading
 one of the river networks
 default sudoang, possible values hydrosheds}
