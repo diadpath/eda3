@@ -56,4 +56,5 @@ Collate:
 Depends: 
     R (>= 4.1.0)
 LazyData: true
-VignetteBuilder: quarto
+URL: URL: https://github.com/diadpath/eda3, https://diadpath.github.io/eda3/
+VignetteBuilder: quarto, knitr

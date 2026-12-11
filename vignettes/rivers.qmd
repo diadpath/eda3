@@ -1,0 +1,29 @@
+---
+title: "Rivers"
+author: "Briand Cédric"
+date: last-modified
+date-format: "DD-MM-YYYY"
+html:
+  self-contained: true
+  toc: true
+vignette: >
+  %\VignetteIndexEntry{Class hierarchy}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+editor: visual
+---
+
+
+TO BE DEVELOPPED
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+
+```{r setup}
+library(eda3)
+```
