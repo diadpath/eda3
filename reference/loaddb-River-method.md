@@ -44,9 +44,9 @@ the method uses the river_network defined in the class. Set
 
 ## See also
 
-[column_mapping](column_mapping.md) the column names to be used in
-further modelling when loading one of the river networks (sudoang,
-hydrosheds, amber_salmon)
+[column_mapping](https://diadpath.github.io/eda3/reference/column_mapping.md)
+the column names to be used in further modelling when loading one of the
+river networks (sudoang, hydrosheds, amber_salmon)
 
 ## Examples
 

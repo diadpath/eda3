@@ -1,6 +1,7 @@
-# initialize method for class [River](River-class.md)
+# initialize method for class [River](https://diadpath.github.io/eda3/reference/River-class.md)
 
-initialize method for class [River](River-class.md)
+initialize method for class
+[River](https://diadpath.github.io/eda3/reference/River-class.md)
 
 ## Usage
 
@@ -35,4 +36,5 @@ initialize(
 
 - ...:
 
-  Additional arguments passed to [Eda](Eda-class.md)
+  Additional arguments passed to
+  [Eda](https://diadpath.github.io/eda3/reference/Eda-class.md)

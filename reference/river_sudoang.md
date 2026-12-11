@@ -1,6 +1,7 @@
 # River class from SUDOANG containing river segments from Britany and Loire
 
-An S4 class see [River](River-class.md)
+An S4 class see
+[River](https://diadpath.github.io/eda3/reference/River-class.md)
 
 ## Usage
 
@@ -209,7 +210,9 @@ database of eels and their freshwater habitats in southwestern Europe
 
 - `base`:
 
-  Slot inherited from the Eda class, see [Eda](Eda-class.md) for details
+  Slot inherited from the Eda class, see
+  [Eda](https://diadpath.github.io/eda3/reference/Eda-class.md) for
+  details
 
 - `traveled_segment`:
 

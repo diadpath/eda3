@@ -12,7 +12,8 @@ upstream_area(object, ...)
 
 - object:
 
-  An [Eda](Eda-class.md) or inherited object.
+  An [Eda](https://diadpath.github.io/eda3/reference/Eda-class.md) or
+  inherited object.
 
 - ...:
 
@@ -20,4 +21,5 @@ upstream_area(object, ...)
 
 ## Value
 
-The [Eda](Eda-class.md) object with one or several slots filled.
+The [Eda](https://diadpath.github.io/eda3/reference/Eda-class.md) object
+with one or several slots filled.

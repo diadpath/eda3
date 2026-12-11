@@ -67,7 +67,7 @@ Do not commit this file to git.
 
 ## See also
 
-[`loaddb()`](loaddb.md)
+[`loaddb()`](https://diadpath.github.io/eda3/reference/loaddb.md)
 
 ## Author
 
@@ -102,7 +102,7 @@ dir <-  withr::local_tempdir()
  print(obj) # shows the content of the object
  }
 #> <Eda>
-#>   root_path: /tmp/RtmpBuQLwf/file23e63721934f
+#>   root_path: /tmp/RtmpXQm9sE/file22fc2658e8b7
 #>   database: my_database
 #>   host: localhost
 #>   port: 5432

@@ -13,7 +13,8 @@ distance_sea(object, datafrontier = NULL)
 
 - object:
 
-  An object of class [River](River-class.md)
+  An object of class
+  [River](https://diadpath.github.io/eda3/reference/River-class.md)
 
 - datafrontier:
 

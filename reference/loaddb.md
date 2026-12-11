@@ -12,7 +12,8 @@ loaddb(object, ...)
 
 - object:
 
-  An [Eda](Eda-class.md) object.
+  An [Eda](https://diadpath.github.io/eda3/reference/Eda-class.md)
+  object.
 
 - ...:
 
