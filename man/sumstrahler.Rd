@@ -7,7 +7,7 @@
 sumstrahler(x)
 }
 \arguments{
-\item{x}{a}
+\item{x}{A vector of values coming from the upstream branches}
 }
 \value{
 The Strahler rank

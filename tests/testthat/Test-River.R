@@ -21,8 +21,14 @@ test_that("River validity rejects unknown networks", {
   expect_error(new("River", river_network = "foo"))
 })
 
+test_that("River contructor works", {
+  expect_error(River(river_network = "sudaong"))
+  expect_no_error(River(river_network = "sudoang"))
+  riv <- River(river_network="hydrosheds")
+})
+
 test_that("every slot used by the methods is declared", {
-  used <- c("river", "river_network", "country", "area", "shp", "base", "root_path")
+  used <- c("river", "river_network", "country", "area", "shp_river", "base", "root_path")
   expect_setequal(setdiff(used, slotNames("River")), character(0))
 })
 
@@ -143,9 +149,9 @@ test_that("loadshp can be called with the rivect only", {
 test_that("eda_map method work", {
   expect_no_error(eda_map(river_sudoang, var = "strahler"))
 })
-test_that("eda_map fails when called with no river or no shp", {
+test_that("eda_map fails when called with no river or no shp_river", {
   riv <-   river_sudoang
-  riv@shp <- NULL
+  riv@shp_river <- NULL
   expect_snapshot_error(eda_map(riv, var = "strahler"), class = "error")
   riv <-   river_sudoang
   riv@river <- NULL

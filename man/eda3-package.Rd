@@ -6,7 +6,17 @@
 \alias{eda3-package}
 \title{eda3: Methods to Build EDA model}
 \description{
+\if{html}{\figure{logo.png}{options: style='float: right' alt='logo' width='120'}}
+
 This package loads from electrofishing, river, dam and release database and provide various functions to build the data for the models. Class are S4 class.
+}
+\seealso{
+Useful links:
+\itemize{
+  \item URL: \url{https://github.com/diadpath/eda3}
+  \item \url{https://diadpath.github.io/eda3/}
+}
+
 }
 \author{
 \strong{Maintainer}: Cedric Briand \email{cedric.briand@eaux-et-vilaine.bzh}

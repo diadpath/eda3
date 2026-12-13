@@ -23,14 +23,14 @@ River class
 
 \item{\code{river}}{\code{data.frame} containing the data loaded from the rivers}
 
-\item{\code{country}}{\code{character} A vector of country to limit the size of the loaded data}
-
 \item{\code{river_network}}{The river network used to build the object, "sudoang",
 "hydrosheds" and "amber_salmon"}
 
+\item{\code{country}}{\code{character} A vector of country to limit the size of the loaded data}
+
 \item{\code{area}}{\code{character}A vector of area loaded from the diadromous database}
 
-\item{\code{shp}}{A table with key and geometry loaded for maps}
+\item{\code{shp_river}}{A table with key and geometry loaded for maps}
 }}
 
 \note{

@@ -1,4 +1,4 @@
-#' @include River-Class.R River-utils.R  Eda-Class.R Eda-generics.R
+#' @include River-Class.R River-utils.R
 NULL
 
 #' loaddb method for class Rivers
@@ -100,7 +100,7 @@ setMethod(
 
 #' loadshp method for class River
 #'
-#' Fills `@shp` with the primary key and the geometry of the river segments.
+#' Fills `@shp_river` with the primary key and the geometry of the river segments.
 #' Connection information comes from `object@base`.
 #' @param object an object of class River.
 #' @param schema the schema in the database from `schema`.`table`
@@ -173,7 +173,7 @@ setMethod(
       .con = con
     )
 
-    object@shp <- sf::st_read(dsn = con, query = sql)
+    object@shp_river <- sf::st_read(dsn = con, query = sql)
     return(object)
   }
 )
@@ -378,7 +378,7 @@ setMethod(
       hist(log(rios$surfacebvm2[current_segments %in% rios$idsegment]))
 
       shp <-
-        merge(object@shp, rios[, c(
+        merge(object@shp_river, rios[, c(
           "idsegment",
           "strahler",
           "shreeve",
@@ -407,9 +407,9 @@ setMethod(
       hist(log(rios$surfacebvm2[current_segments %in% rios$idsegment]))
 
       # layout(matrix(1:3),1,3)
-      if (is.null(object@shp)) stop("Load the shp using loadshp before setting plotme = TRUE")
+      if (is.null(object@shp_river)) stop("Load the shp using loadshp before setting plotme = TRUE")
       shp <-
-        merge(object@shp, rios[rios$seaidsegment == theseaidsegment &
+        merge(object@shp_river, rios[rios$seaidsegment == theseaidsegment &
                                  !is.na(rios$seaidsegment), c(
                                    "idsegment",
                                    "strahler",
@@ -552,7 +552,7 @@ setMethod(
         hist(rios$strahler[current_segments %in% rios$idsegment])
         hist(rios$shreeve[current_segments %in% rios$idsegment])
         hist(log(rios$surfacebvm2[current_segments %in% rios$idsegment]))
-        shp <- merge(object@shp,
+        shp <- merge(object@shp_river,
                      rios[
                        ,
                        c(
@@ -597,7 +597,7 @@ setMethod(
         # this will display at previous step
         if (any(uk_downstream_segments %in% theupstreamsegments)) {
           theseaidsegment <- rios[rios$idsegment == checksegment, "seaidsegment"]
-          shp <- merge(object@shp,
+          shp <- merge(object@shp_river,
                        rios[
                          rios$seaidsegment == theseaidsegment &
                            !is.na(rios$seaidsegment),
@@ -653,7 +653,7 @@ setMethod(
     close(progres)
     if (!is.null(checksegment)) {
       theseaidsegment <- rios[rios$idsegment == checksegment, "seaidsegment"]
-      shp <- merge(object@shp,
+      shp <- merge(object@shp_river,
                    rios[
                      rios$seaidsegment == theseaidsegment &
                        !is.na(rios$seaidsegment),
@@ -702,9 +702,9 @@ setMethod(
     var <- match.arg(var)
     # cat(str_c("1- loading data from postgis using loadshp method ))
     if (is.null(object@river)) stop("river is empty, you probably want to run loaddb first")
-    if (is.null(object@shp)) stop("shp is empty, you probably want to run loadshp first")
+    if (is.null(object@shp_river)) stop("shp_river is empty, you probably want to run loadshp first")
     shp <-
-      merge(object@shp, object@river[, c("idsegment", var)], by = "idsegment")
+      merge(object@shp_river, object@river[, c("idsegment", var)], by = "idsegment")
     graphics::layout(matrix(1:2, ncol = 2, nrow = length(var)))
     graphics::plot(shp[var], breaks = "hclust")
     # sf.colors(10)

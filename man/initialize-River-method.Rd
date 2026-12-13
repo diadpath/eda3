@@ -6,7 +6,7 @@
 \usage{
 \S4method{initialize}{River}(
   .Object,
-  river_network = as.character(NULL),
+  river_network = "sudoang",
   country = as.character(NULL),
   area = as.character(NULL),
   ...

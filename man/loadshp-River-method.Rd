@@ -20,7 +20,7 @@
 \item{limit}{Default zero used for tests}
 }
 \description{
-Fills \verb{@shp} with the primary key and the geometry of the river segments.
+Fills \verb{@shp_river} with the primary key and the geometry of the river segments.
 Connection information comes from \code{object@base}.
 }
 \examples{

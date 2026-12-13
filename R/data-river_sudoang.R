@@ -6,7 +6,7 @@
 #' @slot river_network "sudoang"
 #' @slot country NULL
 #' @slot area Two EMUs c("FR_Bret","Fr_Loir")
-#' @slot shp A shape with idsegment and geom
+#' @slot shp_river A shape with idsegment and geom
 #' @slot base Slot inherited from the Eda class, see \linkS4class{Eda} for details
 #' @slot traveled_segment A vector of segments when running stream_order. Logical(0)
 #' @details The river network data from sudoang

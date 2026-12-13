@@ -46,3 +46,5 @@ setMethod("eda_connect", signature = signature("Eda"), definition = function(obj
     password = b$password
   )
 })
+
+

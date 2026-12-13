@@ -60,7 +60,7 @@ and Mateo et al. 2026 A database of eels and their freshwater habitats in southw
 
 \item{\code{area}}{Two EMUs c("FR_Bret","Fr_Loir")}
 
-\item{\code{shp}}{A shape with idsegment and geom}
+\item{\code{shp_river}}{A shape with idsegment and geom}
 
 \item{\code{base}}{Slot inherited from the Eda class, see \linkS4class{Eda} for details}
 
